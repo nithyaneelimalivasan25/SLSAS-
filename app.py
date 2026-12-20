@@ -5,6 +5,11 @@ from sensor_sim import SCENARIOS
 from risk_engine import CFG
 
 st.set_page_config(page_title="SLSAS Dashboard", layout="wide")
+page = st.sidebar.radio("Page", ["Simulation", "Real Camera", "Rider Check"])
+if page == "Real Camera":
+    import camera_page; camera_page.show(); st.stop()
+if page == "Rider Check":
+    import rider_page; rider_page.show(); st.stop()
 COL = {"SAFE": "#2e9e4f", "WARNING": "#e0a800", "CRITICAL": "#d62f2f",
        "SYSTEM FAULT": "#6c3fb5", "COMMUNICATION FAULT": "#6c3fb5"}
 # simulated GPS route (edit these lat/lon points for your own route)
@@ -95,4 +100,4 @@ if go:
         time.sleep(0.6)
 else:
     st.info("Pick a scenario in the sidebar and press **Run simulation**. "
-            "Use the **Real Camera** page in the sidebar menu to test a real camera.")
+            "Use the **Page** selector in the sidebar to open **Real Camera** or **Rider Check**.")
