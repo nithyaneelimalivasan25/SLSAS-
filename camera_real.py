@@ -18,11 +18,7 @@ def find_marker(img, color="Orange"):
     if not cs:
         return None
     c = max(cs, key=cv2.contourArea)
-    area = cv2.contourArea(c)
-    if area < 0.002 * img.shape[0] * img.shape[1]:      # too small: noise, rope, background speck
-        return None
-    hull = cv2.contourArea(cv2.convexHull(c))
-    if hull == 0 or area / hull < 0.8:                  # not a solid compact patch (e.g. twine, foliage)
+    if cv2.contourArea(c) < 150:          # ignore tiny specks
         return None
     M = cv2.moments(c)
     x, y, w, h = cv2.boundingRect(c)
@@ -33,8 +29,7 @@ def analyse_real(ref_img, img, color="Orange"):
     out = img.copy()
     ref, cur = find_marker(ref_img, color), find_marker(img, color)
     if ref is None:
-        raise ValueError("No solid coloured marker found in the REFERENCE photo. Stick a bright tape/sticker on the cargo, "
-                         "choose its colour, and make sure it is large and clearly visible.")
+        raise ValueError("Marker not found in REFERENCE image. Try another colour or better light.")
     x, y, w, h = ref["box"]
     cv2.rectangle(out, (x, y), (x + w, y + h), (0, 255, 0), 2)         # reference position
     if cur is None:
